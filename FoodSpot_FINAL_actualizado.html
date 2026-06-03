@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FoodSpot Web App</title>
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: Arial, sans-serif;
+        }
+
+        body {
+            background-color: #eef2ee;
+            display: flex;
+            justify-content: center;
+            align-items: flex-start;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+
+        /* Contenedor versión computador */
+        .phone-container {
+            width: 100%;
+            max-width: 1400px;
+            min-height: 900px;
+            background: #ffffff;
+            border-radius: 18px;
+            box-shadow: 0 12px 28px rgba(0,0,0,0.12);
+            overflow: hidden;
+            position: relative;
+            border: none;
+        }
+
+        /* Control de las Pantallas con Scroll independiente */
+        .screen {
+            display: none; 
+            width: 100%;
+            min-height: 900px;
+            padding: 40px;
+            flex-direction: column;
+            justify-content: space-between;
+            background: #fff;
+            overflow-y: auto;
+        }
+
+        .screen.active {
+            display: flex; 
+        }
+
+        /* Botones Generales */
+        .btn-primary {
+            background-color: #0f6222;
+            color: white;
+            border: none;
+            width: 100%;
+            padding: 16px;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .btn-secondary { 
+            background: none; 
+            border: 1px solid #ccc; 
+            width: 100%; 
+            padding: 14px; 
+            border-radius: 10px; 
+            cursor: pointer; 
+            margin-top: 10px; 
+        }
+
+        .btn-back { 
+            background: none; 
+            border: none; 
+            color: #1b5e20; 
+            font-size: 14px; 
+            font-weight: bold;
+            cursor: pointer; 
+            text-align: left; 
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        /* Cabeceras comunes */
+        .header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; }
+        .logo-txt { color: #1b5e20; font-weight: bold; font-size: 18px; display: flex; align-items: center; gap: 5px; }
+        .help { border: 1px solid #1b5e20; border-radius: 50%; width: 20px; height: 20px; text-align: center; line-height: 18px; color: #1b5e20; font-size: 12px; }
+
+        /* Formularios e Inputs */
+        .form-group { margin-bottom: 16px; text-align: left; }
+        .form-group label { font-size: 11px; color: #444; font-weight: bold; display: block; margin-bottom: 6px; }
+        .input-wrapper { position: relative; }
+        .input-wrapper input { width: 100%; padding: 14px 14px 14px 40px; border: 1px solid #ccc; border-radius: 10px; background: #fafafa; font-size: 14px; }
+        .input-icon { position: absolute; left: 14px; top: 14px; color: #666; font-size: 16px; }
+        .input-eye { position: absolute; right: 14px; top: 14px; color: #666; cursor: pointer; user-select: none; }
+        .forgot { float: right; font-size: 11px; color: #0f6222; text-decoration: none; font-weight: bold; }
+
+        /* PANTALLA 1: BIENVENIDA */
+        #screen-welcome {
+            background: linear-gradient(180deg, #fff 60%, #e8f5e9 100%);
+            text-align: center;
+            justify-content: center;
+            gap: 60px;
+        }
+        .welcome-bg-elements { position: relative; height: 220px; }
+        .welcome-icon-box { background: #2e7d32; width: 85px; height: 85px; border-radius: 24px; display: flex; align-items: center; justify-content: center; margin: 0 auto; color: white; font-size: 40px; position: relative; }
+        .welcome-badge { position: absolute; top: -5px; right: -5px; background: #c8e6c9; width: 22px; height: 22px; border-radius: 50%; border: 3px solid #fff; }
+
+        /* PANTALLA 2: TIPO DE CUENTA */
+        .option-card { 
+            background: #ffffff; 
+            border: 1px solid #e2e8f0; 
+            border-radius: 14px; 
+            padding: 18px 16px; 
+            margin-bottom: 16px; 
+            display: flex; 
+            align-items: center; 
+            cursor: pointer; 
+            box-shadow: 0 1px 3px rgba(0,0,0,0.02);
+        }
+        .icon-box-user { background: #c8e6c9; color: #1b5e20; width: 45px; height: 45px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 22px; margin-right: 15px; }
+        .icon-box-admin { background: #e0e4dc; color: #4e5643; width: 45px; height: 45px; border-radius: 10px; display: flex; align-items: center; justify-content: center; font-size: 22px; margin-right: 15px; }
+
+        /* PANTALLA: INGRESO ADMR */
+        .admin-banner { width: calc(100% + 48px); margin: -24px -24px 20px -24px; height: 160px; overflow: hidden; }
+        .admin-banner img { width: 100%; height: 100%; object-fit: cover; }
+        .security-badge { font-size: 12px; color: #777; display: flex; align-items: center; justify-content: center; gap: 6px; margin-top: 25px; }
+
+        /* PANTALLA: RECUPERAR CONTRASEÑA ADMIN */
+        .circle-icon-large { width: 75px; height: 75px; background: #c8e6c9; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 35px; margin: 20px auto; color: #1b5e20; }
+
+        /* PANTALLA: PERFIL DE ADMR */
+        #screen-admin-profile { background-color: #f8faf8; padding: 0; }
+        .profile-top-bar { display: flex; align-items: center; gap: 8px; color: #1b5e20; font-weight: bold; font-size: 16px; padding: 15px 20px; background: #fff; border-bottom: 1px solid #eaeaea; }
+        .profile-card-header { background: linear-gradient(180deg, #a3e6a7 0%, #f8faf8 100%); padding: 30px 20px 20px; text-align: center; }
+        .avatar-wrapper { position: relative; width: 90px; height: 90px; margin: 0 auto 12px; }
+        .avatar-img { width: 100%; height: 100%; border-radius: 12px; object-fit: cover; border: 3px solid #fff; }
+        .verified-badge { position: absolute; bottom: -4px; right: -4px; background: #1b5e20; color: white; border-radius: 50%; border: 2px solid #fff; width: 20px; height: 20px; display: flex; align-items: center; justify-content: center; font-size: 11px; }
+        .tag-role { background: #c8e6c9; color: #1b5e20; font-size: 11px; font-weight: bold; padding: 4px 12px; border-radius: 20px; display: inline-block; margin-top: 6px; }
+        
+        .info-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; padding: 0 20px; margin-bottom: 12px; }
+        .data-card { background: #fff; border: 1px solid #eaf0ea; border-radius: 10px; padding: 12px; text-align: left; position: relative; }
+        .data-card label { font-size: 9px; color: #888; font-weight: bold; display: block; margin-bottom: 4px; }
+        .data-card p { font-size: 13px; color: #222; font-weight: 500; }
+        .copy-icon { position: absolute; right: 12px; top: 16px; color: #aaa; cursor: pointer; font-size: 14px; }
+
+        .tools-list { padding: 0 20px; }
+        .tool-row { background: #fff; border: 1px solid #eaf0ea; border-radius: 12px; padding: 14px; display: flex; align-items: center; margin-bottom: 10px; cursor: pointer; }
+        .tool-row-icon { width: 36px; height: 36px; border-radius: 8px; display: flex; align-items: center; justify-content: center; font-size: 18px; margin-right: 12px; }
+        .tool-row-info { flex: 1; text-align: left; }
+        .tool-row-info h4 { font-size: 14px; color: #222; margin-bottom: 2px; }
+        .tool-row-info p { font-size: 11px; color: #777; }
+        .arrow-right { color: #ccc; font-size: 16px; }
+        .btn-logout-admin { background: #fff; border: 1px solid #ffebee; color: #c62828; width: calc(100 - 40px); margin: 20px auto; padding: 14px; border-radius: 12px; font-weight: bold; font-size: 14px; display: flex; align-items: center; justify-content: center; gap: 8px; cursor: pointer; }
+
+        /* ELEMENTOS DE LAS SUB-PANTALLAS DEL ADMINISTRADOR */
+        .search-container { background: #f4f5f6; border-radius: 12px; padding: 6px; display: flex; align-items: center; margin-top: 15px; }
+        .search-container input { flex: 1; background: none; border: none; padding: 10px; font-size: 14px; outline: none; }
+        .btn-search { background: #0f6222; color: white; border: none; padding: 8px 16px; border-radius: 8px; font-weight: bold; font-size: 12px; cursor: pointer; }
+        
+        .badge-count { background: #c8e6c9; color: #1b5e20; font-size: 11px; font-weight: bold; padding: 3px 8px; border-radius: 12px; }
+        .user-result-card { border: 1px solid #e8f5e9; background: linear-gradient(135deg, #fff 70%, #f1f8e9 100%); border-radius: 16px; padding: 16px; display: flex; align-items: center; gap: 14px; margin-top: 15px; box-shadow: 0 4px 12px rgba(0,0,0,0.03); }
+        .result-avatar { width: 70px; height: 70px; border-radius: 10px; object-fit: cover; }
+        
+        .action-btn-box { text-align: center; cursor: pointer; }
+        .action-circle { width: 45px; height: 45px; border-radius: 12px; display: flex; align-items: center; justify-content: center; font-size: 20px; margin: 0 auto 6px; }
+
+        /* Estilos Moderación */
+        .recipe-card { background: #fff; border: 1px solid #eaeaea; border-radius: 16px; overflow: hidden; margin-top: 15px; box-shadow: 0 2px 8px rgba(0,0,0,0.04); }
+        .recipe-img { width: 100%; height: 180px; object-fit: cover; }
+        .recipe-tag { background: #e8f5e9; color: #2e7d32; font-size: 11px; font-weight: bold; padding: 4px 10px; border-radius: 6px; display: inline-block; }
+        
+        .comment-box { background: #fff; border: 1px solid #f0f0f0; border-radius: 12px; padding: 12px; margin-top: 10px; }
+        .professional-review { background: #f1f8e9; border-radius: 14px; padding: 16px; margin-top: 15px; border-left: 4px solid #2e7d32; }
+        
+        /* Estilos Sesiones */
+        .filter-tabs { display: flex; gap: 8px; margin: 15px 0; }
+        .tab-item { padding: 6px 14px; border-radius: 20px; font-size: 12px; font-weight: bold; cursor: pointer; }
+        .tab-item.active { background: #0f6222; color: white; }
+        .tab-item.inactive { background: #c8e6c9; color: #1b5e20; opacity: 0.7; }
+        .session-card { background: #fff; border: 1px solid #eee; border-radius: 14px; padding: 14px; display: flex; align-items: center; gap: 12px; margin-bottom: 12px; }
+        .status-dot { font-size: 10px; font-weight: bold; padding: 2px 8px; border-radius: 6px; text-transform: uppercase; }
+
+        /* Estilos Lovers */
+        .lover-card { background: #fff; border: 1px solid #eaeaea; border-radius: 16px; overflow: hidden; margin-bottom: 16px; box-shadow: 0 4px 10px rgba(0,0,0,0.02); }
+
+        .admin-info-box { border-left: 4px solid #0f6222; background: #f9fbf9; padding: 12px; border-radius: 0 8px 8px 0; margin: 15px 0; text-align: left; }
+        .data-cleaning-box { background: #f4f9f4; border: 1fr solid #eaf2ea; border-radius: 14px; padding: 16px; margin-bottom: 20px; text-align: left; display: flex; align-items: center; justify-content: space-between; }
+        .inline-actions { display: flex; gap: 15px; justify-content: center; margin-top: 8px; padding-top: 8px; border-top: 1px dashed #eee; font-size: 18px; }
+        .action-icon-btn { cursor: pointer; transition: transform 0.2s; }
+        .action-icon-btn:hover { transform: scale(1.15); }
+
+        /* ESTILOS REGULARES USUARIO */
+        .terms-checkbox { display: flex; align-items: flex-start; gap: 8px; margin: 15px 0; text-align: left; font-size: 12px; color: #555; line-height: 1.4; }
+        .terms-checkbox input { margin-top: 2px; cursor: pointer; }
+        .footer-link-text { text-align: center; font-size: 13px; color: #444; margin-top: 20px; }
+        .footer-link-text span { color: #0f6222; font-weight: bold; cursor: pointer; }
+
+        .user-top-nav { display: flex; justify-content: space-between; align-items: center; margin-bottom: 15px; width: 100%; }
+        .user-avatar-mini { width: 32px; height: 32px; border-radius: 50%; object-fit: cover; border: 1px solid #ccc; }
+        .icon-bell { font-size: 20px; color: #2e7d32; cursor: pointer; }
+        
+        .user-greeting-section { text-align: left; margin-bottom: 20px; }
+        .user-greeting-section h2 { font-size: 24px; font-weight: 800; color: #111; }
+        .user-greeting-section p { font-size: 13px; color: #555; margin-top: 4px; line-height: 1.4; }
+
+        /* Tarjeta de Hábitos */
+        .habit-progress-card { background: #f9fdf9; border: 1px solid #eaf6ea; border-radius: 24px; padding: 20px; text-align: left; margin-bottom: 16px; }
+        .badge-card-title { background: #dcedc8; color: #33691e; font-size: 10px; font-weight: bold; padding: 4px 10px; border-radius: 8px; display: inline-block; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .big-percentage { font-size: 54px; font-weight: 900; color: #1b5e20; line-height: 1; margin-bottom: 4px; }
+        .habit-subtitle { font-size: 14px; font-weight: bold; color: #222; margin-bottom: 16px; }
+        
+        .metrics-row { display: flex; gap: 16px; margin-top: 10px; }
+        .metric-item { flex: 1; }
+        .metric-label { font-size: 11px; color: #666; margin-bottom: 4px; }
+        .metric-label b { color: #111; }
+        .progress-bar-bg { width: 100%; height: 6px; background: #e0e0e0; border-radius: 3px; overflow: hidden; margin-top: 4px; }
+        .progress-bar-fill { height: 100%; background: #0f6222; border-radius: 3px; }
+        
+        .simple-tracking-card { background: #eef1e6; border-radius: 22px; padding: 20px; text-align: center; margin-bottom: 16px; position: relative; }
+        .circle-icon-white { width: 42px; height: 42px; background: #fff; border-radius: 50%; display: flex; align-items: center; justify-content: center; margin: 0 auto 10px; font-size: 18px; box-shadow: 0 2px 6px rgba(0,0,0,0.05); }
+        .track-title { font-size: 14px; font-weight: bold; color: #222; }
+        .track-desc { font-size: 11px; color: #666; margin-top: 2px; }
+        .track-value { font-size: 16px; font-weight: bold; color: #111; margin-top: 6px; }
+
+        /* Recomendación de Menú */
+        .menu-recommendation-card { background: #111; border-radius: 24px; padding: 20px; color: #fff; text-align: left; position: relative; overflow: hidden; margin-bottom: 16px; min-height: 200px; display: flex; flex-direction: column; justify-content: flex-end; background-image: linear-gradient(180deg, rgba(0,0,0,0.2) 20%, rgba(0,0,0,0.95) 100%), url('https://images.unsplash.com/photo-1546069901-ba9599a7e63c?q=80&w=400&auto=format&fit=crop'); background-size: cover; background-position: center; }
+        .menu-tag { font-size: 10px; color: #81c784; font-weight: bold; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 4px; }
+        .menu-title { font-size: 22px; font-weight: 800; line-height: 1.2; margin-bottom: 10px; }
+        .menu-meta-info { display: flex; gap: 12px; font-size: 11px; color: #ccc; margin-bottom: 14px; }
+        .btn-view-recipe { background: #1b5e20; color: #fff; border: none; padding: 10px 16px; border-radius: 12px; font-size: 12px; font-weight: bold; cursor: pointer; width: fit-content; }
+
+        .section-title-row { display: flex; justify-content: space-between; align-items: center; margin: 15px 0 10px; }
+        .section-title-row h4 { font-size: 15px; font-weight: bold; color: #111; }
+        .section-title-row span { font-size: 11px; font-weight: bold; color: #2e7d32; cursor: pointer; }
+        
+        .supplement-item { background: #fff; border: 1px solid #f0f0f0; border-radius: 16px; padding: 14px; display: flex; align-items: center; justify-content: space-between; margin-bottom: 10px; box-shadow: 0 2px 6px rgba(0,0,0,0.01); }
+        .supplement-left { display: flex; align-items: center; gap: 12px; text-align: left; }
+        .supplement-icon-box { width: 36px; height: 36px; border-radius: 10px; background: #fff5e6; display: flex; align-items: center; justify-content: center; font-size: 16px; }
+        .supplement-name { font-size: 13px; font-weight: bold; color: #222; }
+        .supplement-schedule { font-size: 11px; color: #777; margin-top: 2px; }
+        .check-circle-btn { width: 24px; height: 24px; border-radius: 50%; border: 1px solid #ccc; display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 12px; color: #fff; }
+        .check-circle-btn.checked { background: #1b5e20; border-color: #1b5e20; color: #fff; }
+
+        /* DETALLE DE RECETA */
+        .recipe-detail-header { position: relative; width: calc(100% + 48px); margin: -24px -24px 20px -24px; height: 220px; background-image: url('https://images.unsplash.com/photo-1546069901-ba9599a7e63c?q=80&w=400&auto=format&fit=crop'); background-size: cover; background-position: center; }
+        .recipe-detail-overlay { position: absolute; top: 0; left: 0; width: 100%; height: 100%; background: linear-gradient(180deg, rgba(0,0,0,0.4) 0%, rgba(0,0,0,0) 40%, rgba(0,0,0,0.7) 100%); padding: 20px; display: flex; flex-direction: column; justify-content: space-between; }
+        .recipe-detail-overlay .btn-back { color: #fff; background: rgba(0,0,0,0.5); padding: 6px 12px; border-radius: 20px; width: fit-content; }
+        .recipe-detail-title { color: white; font-size: 24px; font-weight: bold; text-align: left; }
+        .recipe-section-block { text-align: left; margin-bottom: 20px; }
+        .recipe-section-block h4 { font-size: 16px; color: #1b5e20; margin-bottom: 10px; border-bottom: 2px solid #e8f5e9; padding-bottom: 4px; }
+        .ingredients-list { list-style: none; }
+        .ingredients-list li { font-size: 13px; color: #333; padding: 6px 0; border-bottom: 1px dashed #f0f0f0; display: flex; justify-content: space-between; }
+        .ingredients-list li span { color: #777; font-weight: bold; }
+
+        /* Estilos añadidos para los pasos detallados de preparación */
+        .step-block { background: #fdfdfd; border: 1px solid #f0f0f0; border-radius: 12px; padding: 14px; margin-bottom: 12px; position: relative; }
+        .step-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+        .step-number { font-size: 12px; font-weight: bold; color: #ffffff; background: #1b5e20; padding: 3px 10px; border-radius: 20px; }
+        .step-time { font-size: 11px; color: #e65100; font-weight: bold; background: #fff3e0; padding: 2px 8px; border-radius: 6px; }
+        .step-text { font-size: 13px; color: #333; line-height: 1.4; margin-top: 4px; }
+        .step-tip { font-size: 11px; color: #558b2f; background: #f1f8e9; padding: 8px; border-radius: 6px; margin-top: 6px; border-left: 3px solid #7cb342; font-style: italic; }
+
+        /* ENCUESTA DIARIA */
+        .survey-question { text-align: left; margin-bottom: 24px; }
+        .survey-question label { font-size: 14px; font-weight: bold; color: #222; display: block; margin-bottom: 10px; }
+        .survey-options-row { display: flex; gap: 8px; justify-content: space-between; }
+        .survey-option-circle { width: 45px; height: 45px; border-radius: 50%; border: 1px solid #ccc; display: flex; align-items: center; justify-content: center; font-size: 14px; font-weight: bold; cursor: pointer; color: #444; background: #fff; transition: all 0.2s; }
+        .survey-option-circle.selected { background: #1b5e20; color: white; border-color: #1b5e20; }
+        .survey-emoji-btn { flex: 1; padding: 12px; border: 1px solid #eee; border-radius: 12px; text-align: center; font-size: 20px; cursor: pointer; background: #fafafa; }
+        .survey-emoji-btn.selected { background: #e8f5e9; border-color: #1b5e20; }
+        .survey-emoji-btn p { font-size: 11px; margin-top: 4px; font-weight: bold; color: #555; }
+
+        /* EXPLORAR MENÚS */
+        .explore-filter-scroll { display: flex; gap: 8px; overflow-x: auto; padding: 4px 0 12px 0; margin-bottom: 10px; width: 100%; white-space: nowrap; }
+        .explore-filter-scroll::-webkit-scrollbar { display: none; }
+        .explore-card-item { background: #fff; border: 1px solid #eaeaea; border-radius: 16px; overflow: hidden; margin-bottom: 14px; display: flex; align-items: center; box-shadow: 0 2px 6px rgba(0,0,0,0.02); transition: all 0.2s; }
+        .explore-card-img { width: 90px; height: 90px; object-fit: cover; }
+        .explore-card-info { padding: 12px; flex: 1; text-align: left; }
+        .explore-card-info h5 { font-size: 14px; font-weight: bold; color: #111; margin-bottom: 2px; }
+        .explore-card-info p { font-size: 11px; color: #666; }
+        .explore-card-meta { display: flex; gap: 8px; margin-top: 6px; font-size: 10px; color: #1b5e20; font-weight: bold; }
+
+        /* Navegación Inferior */
+        .user-footer-nav { display: flex; justify-content: space-around; background: #fff; border-top: 1px solid #eee; padding: 10px 0; margin: 15px -24px -24px -24px; position: sticky; bottom: 0; }
+        .nav-tab-button { background: none; border: none; display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 10px; color: #888; cursor: pointer; font-weight: bold; }
+        .nav-tab-button.active { color: #1b5e20; }
+        .nav-tab-button span { font-size: 18px; }
+    </style>
+</head>
+<body>
+
+    <div class="phone-container">
+
+        <div id="screen-welcome" class="screen active">
+            <div class="welcome-bg-elements">
+                <div style="position: absolute; top: 20px; left: 10px; font-size: 50px; opacity: 0.3;">🧅</div>
+                <div style="position: absolute; top: 80px; right: 10px; font-size: 35px; opacity: 0.4;">🍃</div>
+                <div style="position: absolute; bottom: -30px; right: 20px; font-size: 65px; opacity: 0.2;">🥒</div>
+                <div class="welcome-icon-box">🍴<div class="welcome-badge"></div></div>
+            </div>
+            <div>
+                <h1 class="brand-name" style="font-size: 42px; letter-spacing: -1px;">FoodSpot</h1>
+                <p class="slogan" style="font-size: 16px; font-weight: 500;">Nutre tu cuerpo,<br>simplifica tu vida</p>
+            </div>
+            <button class="btn-primary" onclick="cambiarPantalla('screen-account')">Toca para continuar</button>
+        </div>
+
+        <div id="screen-account" class="screen">
+            <div>
+                <div class="header">
+                    <span class="logo-txt"> Kiwi FoodSpot</span>
+                    <span class="help">?</span>
+                </div>
+                <div style="text-align: center; margin-top: 20px;">
+                    <h2 style="font-size: 26px; font-weight: bold; margin-bottom: 12px;">¿Cómo deseas ingresar?</h2>
+                    <p style="color:#666; font-size:14px; margin-bottom:35px;">Selecciona tu tipo de cuenta para continuar.</p>
+                    
+                    <div class="option-card" onclick="cambiarPantalla('screen-login')">
+                        <div class="icon-box-user">👤</div>
+                        <div style="flex:1; text-align:left;">
+                            <strong style="font-size:15px;">Soy Usuario</strong>
+                            <p style="font-size:12px; color:#666; margin-top:2px;">Accede a tus planes de comida, recetas y seguimiento de salud.</p>
+                        </div>
+                        <div style="color:#0f6222; font-weight:bold;">›</div>
+                    </div>
+
+                    <div class="option-card" onclick="cambiarPantalla('screen-admin-login')">
+                        <div class="icon-box-admin">🛡️</div>
+                        <div style="flex:1; text-align:left;">
+                            <strong style="font-size:15px;">Soy Administrador</strong>
+                            <p style="font-size:12px; color:#666; margin-top:2px;">Gestiona la comunidad, registros y reportes de la plataforma.</p>
+                        </div>
+                        <div style="color:#0f6222; font-weight:bold;">›</div>
+                    </div>
+                </div>
+            </div>
+            <div style="text-align:center; font-size:11px; color:#888;">© 2024 FoodSpot · Privacy Policy</div>
+        </div>
+
+        <div id="screen-login" class="screen">
+            <div>
+                <button class="btn-back" onclick="cambiarPantalla('screen-account')">← Volver</button>
+                <div style="text-align: center; margin: 25px 0 20px 0;">
+                    <h2 style="font-size: 32px; font-weight: bold;">Bienvenido</h2>
+                    <p style="color:#666; font-size:14px; margin-top:5px;">Ingresa tus credenciales para continuar tu viaje saludable.</p>
+                </div>
+                <div class="form-group">
+                    <label>USUARIO O CORREO</label>
+                    <div class="input-wrapper">
+                        <span class="input-icon">✉</span>
+                        <input type="text" id="user-email" placeholder="tu@ejemplo.com" value="alex.rivera@Fsmail.com">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label>CONTRASEÑA <span class="forgot" onclick="cambiarPantalla('screen-user-recover')" style="cursor:pointer;">¿OLVIDASTE TU CONTRASEÑA?</span></label>
+                    <div class="input-wrapper">
+                        <span class="input-icon">🔒</span>
+                        <input type="password" id="user-pass" placeholder="••••••••" value="password123">
+                        <span class="input-eye" onclick="togglePassword('user-pass')">👁️</span>
+                    </div>
+                </div>
+                <button class="btn-primary" style="margin-top: 10px;" onclick="loginUsuarioRegular()">Iniciar Sesión</button>
+                
+                <div class="footer-link-text">
+                    ¿No tienes una cuenta? <span onclick="cambiarPantalla('screen-user-register')">Regístrate</span>
+                </div>
+            </div>
+            <div style="text-align:center; font-size:11px; color:#777;">© 2026 FoodSpot.</div>
+        </div>
+
+        <div id="screen-user-register" class="screen">
+            <div>
+                <button class="btn-back" onclick="cambiarPantalla('screen-login')">← Iniciar sesión</button>
+                <div style="text-align: center; margin: 20px 0 15px 0;">
+                    <h2 style="font-size: 28px; font-weight: bold;">Crear Cuenta</h2>
+                    <p style="color:#666; font-size:13px; margin-top:4px;">Únete a la comunidad y empieza a organizar tus menús de forma inteligente.</p>
+                </div>
+                <div class="form-group">
+                    <label>NOMBRE COMPLETO</label>
+                    <div class="input-wrapper"><span class="input-icon">👤</span><input type="text" placeholder="Ej. Alex Rivera"></div>
+                </div>
+                <div class="form-group">
+                    <label>CORREO ELECTRÓNICO</label>
+                    <div class="input-wrapper"><span class="input-icon">✉</span><input type="email" placeholder="alex@ejemplo.com"></div>
+                </div>
+                <div class="form-group">
+                    <label>CONTRASEÑA</label>
+                    <div class="input-wrapper"><span class="input-icon">🔒</span><input type="password" placeholder="Mínimo 8 caracteres"><span class="input-eye">👁️</span></div>
+                </div>
+                <div class="terms-checkbox">
+                    <input type="checkbox" id="chk-terms">
+                    <label for="chk-terms">Acepto los Términos de Servicio y la Política de Privacidad de FoodSpot para el cuidado de mis datos nutricionales.</label>
+                </div>
+                <button class="btn-primary" onclick="alert('Cuenta registrada. Ahora puedes iniciar sesión.'); cambiarPantalla('screen-login')">Registrarse ➤</button>
+                
+                <div class="footer-link-text">
+                    ¿Ya tienes una cuenta? <span onclick="cambiarPantalla('screen-login')">Ingresa aquí</span>
+                </div>
+            </div>
+            <div style="text-align:center; font-size:11px; color:#888;">🍃 Comida saludable en tus manos</div>
+        </div>
+
+        <div id="screen-user-recover" class="screen">
+            <div>
+                <button class="btn-back" onclick="cambiarPantalla('screen-login')">← Volver al ingreso</button>
+                <div class="circle-icon-large" style="background: #e8f5e9; color: #0f6222;">🔑</div>
+                <h2 style="font-size: 24px; font-weight: bold; text-align:center; margin-bottom:12px;">Recuperar Acceso</h2>
+                <p style="color:#555; font-size:13px; text-align:center; line-height:1.4;">Introduce tu dirección de correo electrónico a continuación y te enviaremos un enlace para restablecer tu contraseña de forma segura.</p>
+                
+                <div class="form-group" style="margin-top:25px;">
+                    <label>CORREO ELECTRÓNICO REGISTRADO</label>
+                    <div class="input-wrapper"><span class="input-icon">✉</span><input type="email" placeholder="tu@correo.com"></div>
+                </div>
+                <button class="btn-primary" style="margin-top: 10px;" onclick="alert('Se ha enviado un enlace de recuperación a tu correo electrónico.'); cambiarPantalla('screen-login')">Enviar Instrucciones</button>
+            </div>
+            <div style="text-align:center; color:#1b5e20; font-weight:bold;">FoodSpot Safe</div>
+        </div>
+
+        <div id="screen-admin-login" class="screen">
+            <div>
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:15px;">
+                    <span class="logo-txt">🍏 FoodSpot</span>
+                    <button class="btn-back" onclick="cambiarPantalla('screen-account')">← Volver</button>
+                </div>
+                <div class="admin-banner">
+                    <img src="https://images.unsplash.com/photo-1543339308-43e59d6b73a6?q=80&w=400&auto=format&fit=crop" alt="Brocoli">
+                </div>
+                <h2 style="font-size: 28px; font-weight: bold; text-align:center; margin-bottom: 8px;">Acceso Administrador</h2>
+                <p style="color:#555; font-size:13px; text-align:center; margin-bottom:20px;">Ingrese sus credenciales corporativas para gestionar la plataforma.</p>
+
+                <div class="form-group">
+                    <label>Email corporativo o ID</label>
+                    <div class="input-wrapper"><span class="input-icon">💼</span><input type="text" value="c.admin@foodspot.com"></div>
+                </div>
+                <div class="form-group">
+                    <label>Contraseña <span class="forgot" onclick="cambiarPantalla('screen-admin-recover')" style="cursor:pointer;">¿Olvió su contraseña?</span></label>
+                    <div class="input-wrapper"><span class="input-icon">🔒</span><input type="password" value="XXXXXXXXXX"><span class="input-eye">👁️</span></div>
+                </div>
+                <button class="btn-primary" onclick="cambiarPantalla('screen-admin-profile')">🛡️ Iniciar Sesión</button>
+            </div>
+            <div style="text-align:center; font-size:11px; color:#888;">🛡️ Servidor Seguro Administrado</div>
+        </div>
+
+        <div id="screen-admin-recover" class="screen">
+            <div>
+                <button class="btn-back" onclick="cambiarPantalla('screen-admin-login')">← Recuperar Contraseña</button>
+                <div class="circle-icon-large">🔄</div>
+                <h2 style="font-size: 24px; font-weight: bold; text-align:center; margin-bottom:12px;">¿Olvidaste tu contraseña?</h2>
+                <p style="color:#555; font-size:13px; text-align:center; line-height:1.4;">No te preocupes, dinos el correo electrónico asociado a tu cuenta y te enviaremos instrucciones para restablecerla.</p>
+                <div class="form-group" style="margin-top:25px;">
+                    <label>Contraseña Nueva</label>
+                    <div class="input-wrapper"><span class="input-icon">🔒</span><input type="password" placeholder="**********"></div>
+                </div>
+                <button class="btn-primary" onclick="cambiarPantalla('screen-admin-login')">Contraseña Nueva ➤</button>
+            </div>
+            <div style="text-align:center; color:#1b5e20; font-weight:bold;">🍃 FoodSpot</div>
+        </div>
+
+        <div id="screen-admin-profile" class="screen">
+            <div style="display: flex; flex-direction: column; min-height: 100%;">
+                <div>
+                    <div class="profile-top-bar"><span>🛡️</span> Admin Control</div>
+                    <div class="profile-card-header">
+                        <div class="avatar-wrapper">
+                            <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?q=80&w=150&auto=format&fit=crop" class="avatar-img" alt="Carlos">
+                            <div class="verified-badge">✓</div>
+                        </div>
+                        <h3 style="font-size: 18px; font-weight: bold;">Carlos Admin</h3>
+                        <span class="tag-role">Super Admin / FS Manager</span>
+                    </div>
+
+                    <p style="font-size: 13px; font-weight: bold; padding: 15px 20px 5px;">Información Profesional</p>
+                    <div class="info-grid">
+                        <div class="data-card"><label>ID CORPORATIVO</label><p>FS-99281-AD</p></div>
+                        <div class="data-card"><label>DEPARTAMENTO</label><p>Bosque Popular</p></div>
+                    </div>
+                    <div style="padding: 0 20px 15px;"><div class="data-card"><label>EMAIL DE TRABAJO</label><p>c.admin@foodspot.com</p><span class="copy-icon">📋</span></div></div>
+
+                    <p style="font-size: 13px; font-weight: bold; padding: 0 20px 8px;">Herramientas de Gestión</p>
+                    <div class="tools-list">
+                        <div class="tool-row" onclick="cambiarPantalla('screen-admin-search')">
+                            <div class="tool-row-icon" style="background:#eef7ee; color:#2e7d32;">👥</div>
+                            <div class="tool-row-info"><h4>Gestionar Usuarios</h4><p>Control de accesos y roles</p></div>
+                            <span class="arrow-right">›</span>
+                        </div>
+                        <div class="tool-row" onclick="cambiarPantalla('screen-admin-recipes')">
+                            <div class="tool-row-icon" style="background:#f4f9ee; color:#689f38;">🗕</div>
+                            <div class="tool-row-info"><h4>Moderación de Recetas</h4><p>Validation de contenido nutricional</p></div>
+                            <span class="arrow-right">›</span>
+                        </div>
+                        <div class="tool-row" onclick="cambiarPantalla('screen-admin-sessions')">
+                            <div class="tool-row-icon" style="background:#fbfbe9; color:#827717;">⚙️</div>
+                            <div class="tool-row-info"><h4>Control de Cuentas</h4><p>Sesiones activas o inactivas</p></div>
+                            <span class="arrow-right">›</span>
+                        </div>
+                        <div class="tool-row" onclick="cambiarPantalla('screen-admin-lovers')">
+                            <div class="tool-row-icon" style="background:#f4f9f4; color:#4caf50;">🛡️</div>
+                            <div class="tool-row-info"><h4>FoodSpot lovers</h4><p>Registro histórico de usuarios</p></div>
+                            <span class="arrow-right">›</span>
+                        </div>
+                    </div>
+                </div>
+                <div class="btn-logout-admin" onclick="cambiarPantalla('screen-admin-login')">↪ Cerrar Sesión</div>
+            </div>
+        </div>
+
+        <div id="screen-admin-search" class="screen">
+            <div>
+                <button class="btn-back" onclick="cambiarPantalla('screen-admin-profile')">← Búsqueda de Admr</button>
+                <h3 style="font-size: 22px; font-weight: bold; margin-top:15px;">Búsqueda de Usuarios</h3>
+                <p style="font-size: 13px; color:#555; margin-top:4px;">Gestiona la comunidad de FoodSpot localizando registros específicos.</p>
+                
+                <div class="search-container">
+                    <input type="text" value="1028863753">
+                    <button class="btn-search">BUSCAR</button>
+                </div>
+
+                <div style="display:flex; justify-content:space-between; align-items:center; margin-top:25px;">
+                    <span style="font-weight:bold; font-size:14px; color:#222;">Resultado de la Búsqueda</span>
+                    <span class="badge-count">1 ENCONTRADO</span>
+                </div>
+
+                <div class="user-result-card">
+                    <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=150&auto=format&fit=crop" class="result-avatar" alt="Alex">
+                    <div style="flex:1; text-align:left;">
+                        <h4 style="font-size:16px; font-weight:bold; color:#0f6222;">Alex ✔</h4>
+                        <p style="font-size:11px; color:#777; margin: 2px 0;">USER ID 1028863753</p>
+                        <span style="font-size:12px; color:#2e7d32; font-weight:500;">● Nivel Intermedio</span>
+                    </div>
+                    <div style="background:#e0e0e0; border-radius:50%; width:28px; height:28px; display:flex; align-items:center; justify-content:center; color:#555;">›</div>
+                </div>
+
+                <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:15px;">
+                    <div class="data-card"><label>ÚLTIMA ACTIVIDAD</label><p style="font-size:14px; margin-top:3px;">Hace 2 horas</p></div>
+                    <div class="data-card"><label>ESTADO CUENTA</label><p style="font-size:14px; color:#2e7d32; margin-top:3px;">Activo ●</p></div>
+                </div>
+
+                <p style="font-size: 14px; font-weight: bold; margin-top:25px; text-align:left;">Acciones Rápidas</p>
+                <div style="display:grid; grid-template-columns: repeat(4, 1fr); gap:10px; margin-top:12px;">
+                    <div class="action-btn-box"><div class="action-circle" style="background:#2e7d32; color:#fff;">⏳</div><span style="font-size:10px; font-weight:bold; color:#555;">HISTORIAL</span></div>
+                    <div class="action-btn-box"><div class="action-circle" style="background:#e0e0e0; color:#333;">✏️</div><span style="font-size:10px; font-weight:bold; color:#555;">EDITAR</span></div>
+                    <div class="action-btn-box"><div class="action-circle" style="background:#e0e0e0; color:#333;">🔒</div><span style="font-size:10px; font-weight:bold; color:#555;">BLOQUEAR</span></div>
+                    <div class="action-btn-box"><div class="action-circle" style="background:#ffebee; color:#c62828;">🗑️</div><span style="font-size:10px; font-weight:bold; color:#555;">BORRAR</span></div>
+                </div>
+            </div>
+        </div>
+
+        <div id="screen-admin-recipes" class="screen">
+            <div>
+                <button class="btn-back" onclick="cambiarPantalla('screen-admin-profile')">← FoodSpot</button>
+                <p style="font-size:14px; font-weight:bold; text-align:left; margin-top:10px;">Mis Publicaciones</p>
+                <p style="font-size:12px; color:#666; text-align:left; margin-bottom:12px;">Comparte tus creaciones y recibe feedback profesional.</p>
+                
+                <div class="recipe-card">
+                    <img src="https://images.unsplash.com/photo-1540420773420-3366772f4999?q=80&w=400&auto=format&fit=crop" class="recipe-img" alt="Ensalada">
+                    <div style="padding:14px; text-align:left;">
+                        <span class="recipe-tag">✓ Aprobado por Nutricionista</span>
+                        <div style="display:flex; justify-content:between; align-items:center; margin-top:8px;">
+                            <h4 style="font-size:16px; font-weight:bold; flex:1;">Ensalada de Quinoa y Mango</h4>
+                            <span style="font-size:12px; color:#2e7d32; text-align:right; font-weight:bold;">450 kcal<br><small style="color:#777; font-weight:normal;">Por porción</small></span>
+                        </div>
+                        <div style="display:flex; gap:6px; margin:8px 0;">
+                            <span style="font-size:10px; background:#f0f0f0; padding:2px 6px; border-radius:4px; color:#555;">Vegano</span>
+                            <span style="font-size:10px; background:#f0f0f0; padding:2px 6px; border-radius:4px; color:#555;">Sin Gluten</span>
+                        </div>
+                        <div style="display:grid; grid-template-columns:repeat(3,1fr); text-align:center; background:#fafafa; padding:8px; border-radius:8px; margin-top:10px; font-size:11px;">
+                            <div><b style="color:#333;">12g</b><p style="color:#777; font-size:9px;">Proteína</p></div>
+                            <div><b style="color:#333;">58g</b><p style="color:#777; font-size:9px;">Carbohidratos</p></div>
+                            <div><b style="color:#333;">14g</b><p style="color:#777; font-size:9px;">Grasas</p></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="comment-box" style="text-align:left;">
+                    <p style="font-size:13px; font-weight:bold; color:#333; margin-bottom:8px;">💬 Comunidad (12)</p>
+                    <div style="display:flex; gap:10px; align-items:flex-start; font-size:12px;">
+                        <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=100&auto=format&fit=crop" style="width:30px; height:30px; border-radius:50%;" alt="Sofia">
+                        <div>
+                            <b>Sofia Moretti</b> <span style="color:#aaa; font-size:10px;">Hace 2 horas</span>
+                            <p style="color:#444; margin-top:3px;">¡Se ve deliciosa! ¿Crees que quedaría bien con un poco de menta fresca?</p>
+                            <span style="font-size:10px; color:#666; margin-top:4px; display:block;">❤️ 4  Responder</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="professional-review" style="text-align:left;">
+                    <span style="font-size:10px; color:#2e7d32; font-weight:bold; letter-spacing:1px;">COMENTARIOS DEL PROFESIONAL</span>
+                    <div style="display:flex; gap:10px; align-items:center; margin:8px 0;">
+                        <img src="https://images.unsplash.com/photo-1559839734-2b71ea197ec2?q=80&w=100&auto=format&fit=crop" style="width:35px; height:35px; border-radius:50%; object-fit:cover;" alt="Dra. Clara">
+                        <div><h5 style="font-size:12px; font-weight:bold;">Dra. Clara Méndez</h5><p style="font-size:10px; color:#666;">Nutricionista Clínica</p></div>
+                    </div>
+                    <p style="font-size:12px; color:#333; font-style:italic; background:#fff; padding:10px; border-radius:8px; line-height:1.4;">"Esta receta es una excelente fuente de carbohidratos complejos y grasas saludables. El mango no solo aporta dulzor natural sino también una gran dosis de Vitamina C."</p>
+                </div>
+            </div>
+        </div>
+
+        <div id="screen-admin-sessions" class="screen">
+            <div>
+                <button class="btn-back" onclick="cambiarPantalla('screen-admin-profile')">← Gestión de Sesiones</button>
+                <div class="filter-tabs">
+                    <span class="tab-item active" id="tab-all" onclick="filtrarSesiones('all')">Todos</span>
+                    <span class="tab-item inactive" id="tab-active" onclick="filtrarSesiones('active')">Activos</span>
+                    <span class="tab-item inactive" id="tab-inactive" onclick="filtrarSesiones('inactive')">Inactivos</span>
+                </div>
+
+                <div class="admin-info-box" id="info-box-inactive" style="display: none;">
+                    <span style="font-size:10px; color:#777; font-weight:bold;">TOTAL INACTIVOS</span>
+                    <h2 style="font-size:28px; font-weight:bold; color:#111;">02 <small style="font-size:14px; font-weight:normal; color:#444;">usuarios</small></h2>
+                </div>
+
+                <div class="data-cleaning-box" id="cleaning-box" style="display: none;">
+                    <div style="padding-right: 10px;">
+                        <h4 style="font-size: 13px; color: #1b5e20; margin-bottom: 4px; font-weight: bold;">Limpieza de Datos</h4>
+                        <p style="font-size: 11px; color: #555; line-height: 1.3;">Los usuarios inactivos por más de 12 meses serán notificados antes de la purga automática.</p>
+                    </div>
+                    <span style="font-size: 24px; color: #827717;">🧹</span>
+                </div>
+
+                <p style="font-size:13px; font-weight:bold; text-align:left; margin: 10px 0;" id="title-list-sessions">Usuarios Encontrados</p>
+
+                <div class="session-card session-item active-session">
+                    <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=100&auto=format&fit=crop" style="width:45px; height:45px; border-radius:50%;" alt="Alex">
+                    <div style="flex:1; text-align:left; font-size:13px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center;"><b>Alex Rivera</b><span class="status-dot" style="background:#e8f5e9; color:#2e7d32;">ACTIVO</span></div>
+                        <p style="font-size:10px; color:#888; margin:2px 0;">ID: 1028863753</p>
+                        <p style="font-size:11px; color:#555;">🕒 Última conexión: Hoy, 10:45 AM</p>
+                    </div>
+                </div>
+
+                <div class="session-card session-item inactive-session">
+                    <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=100&auto=format&fit=crop" style="width:45px; height:45px; border-radius:50%;" alt="Elena">
+                    <div style="flex:1; text-align:left; font-size:13px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center;"><b>Elena Santos</b><span class="status-dot" style="background:#f5f5f5; color:#777;">INACTIVO</span></div>
+                        <p style="font-size:10px; color:#888; margin:2px 0;">ID: #USR-8201</p>
+                        <p style="font-size:11px; color:#555;">🕒 Última conexión: 12 Oct 2023</p>
+                        <p style="font-size:11px; color:#2e7d32; margin-top:2px;">✉ elena.s@Fsmail.com</p>
+                        <div class="inline-actions">
+                            <span class="action-icon-btn">✏️</span>
+                            <span class="action-icon-btn" style="color: #c62828;">🗑️</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="session-card session-item active-session">
+                    <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?q=80&w=100&auto=format&fit=crop" style="width:45px; height:45px; border-radius:50%;" alt="Julian">
+                    <div style="flex:1; text-align:left; font-size:13px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center;"><b>Julian Chen</b><span class="status-dot" style="background:#e8f5e9; color:#2e7d32;">ACTIVO</span></div>
+                        <p style="font-size:10px; color:#888; margin:2px 0;">ID: 8837461299</p>
+                        <p style="font-size:11px; color:#555;">🕒 Última conexión: Hoy, 09:15 AM</p>
+                    </div>
+                </div>
+
+                <div class="session-card session-item active-session">
+                    <img src="https://images.unsplash.com/photo-1494790108377-be9c29b29330?q=80&w=100&auto=format&fit=crop" style="width:45px; height:45px; border-radius:50%;" alt="Sofia">
+                    <div style="flex:1; text-align:left; font-size:13px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center;"><b>Sofia Moretti</b><span class="status-dot" style="background:#e8f5e9; color:#2e7d32;">ACTIVO</span></div>
+                        <p style="font-size:10px; color:#888; margin:2px 0;">ID: 7712938465</p>
+                        <p style="font-size:11px; color:#555;">🕒 Última conexión: Hoy, 07:30 AM</p>
+                    </div>
+                </div>
+
+                <div class="session-card session-item active-session">
+                    <img src="https://images.unsplash.com/photo-1544005313-94ddf0286df2?q=80&w=100&auto=format&fit=crop" style="width:45px; height:45px; border-radius:50%;" alt="Clara">
+                    <div style="flex:1; text-align:left; font-size:13px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center;"><b>Clara Weber</b><span class="status-dot" style="background:#e8f5e9; color:#2e7d32;">ACTIVO</span></div>
+                        <p style="font-size:10px; color:#888; margin:2px 0;">ID: 4423981756</p>
+                        <p style="font-size:11px; color:#555;">🕒 Última conexión: Ahora mismo</p>
+                    </div>
+                </div>
+
+                <div class="session-card session-item inactive-session">
+                    <img src="https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?q=45px; height:45px; border-radius:50%;" alt="Marco">
+                    <div style="flex:1; text-align:left; font-size:13px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center;"><b>Marco Varga</b><span class="status-dot" style="background:#f5f5f5; color:#777;">INACTIVO</span></div>
+                        <p style="font-size:10px; color:#888; margin:2px 0;">ID: #USR-8244</p>
+                        <p style="font-size:11px; color:#555;">🕒 Última conexión: 05 Nov 2023</p>
+                        <p style="font-size:11px; color:#2e7d32; margin-top:2px;">✉ m.varga@Fsmail.com</p>
+                        <div class="inline-actions">
+                            <span class="action-icon-btn">✏️</span>
+                            <span class="action-icon-btn" style="color: #c62828;">🗑️</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="screen-admin-lovers" class="screen">
+            <div>
+                <button class="btn-back" onclick="cambiarPantalla('screen-admin-profile')">← FoodSpot Lovers</button>
+                <div style="text-align:left; margin-top:10px;">
+                    <span style="font-size:10px; background:#d4e157; color:#33691e; padding:3px 8px; border-radius:6px; font-weight:bold;">FILTRO: VETERANOS</span>
+                    <h4 style="font-size:16px; font-weight:bold; color:#1b5e20; margin-top:6px;">Usuarios con trayectoria</h4>
+                    <p style="font-size:12px; color:#555; margin-top:2px; line-height:1.3;">Gestión de miembros exclusivos con más de un año de actividad en la plataforma FoodSpot.</p>
+                </div>
+
+                <div class="admin-info-box">
+                    <span style="font-size:10px; color:#777; font-weight:bold;">TOTAL VETERANOS</span>
+                    <h2 style="font-size:28px; font-weight:bold; color:#111;">3 <small style="font-size:14px; font-weight:normal; color:#444;">usuarios activos</small></h2>
+                </div>
+
+                <div class="lover-card">
+                    <div style="position:relative;">
+                        <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=400&auto=format&fit=cover" style="width:100%; height:120px; object-fit:cover;" alt="Alex">
+                        <span style="position:absolute; top:10px; left:10px; background:#1b5e20; color:white; font-size:10px; font-weight:bold; padding:3px 8px; border-radius:4px;">Pro Member</span>
+                    </div>
+                    <div style="padding:12px; text-align:left; font-size:13px;">
+                        <div style="display:flex; justify-content:space-between; align-items:center;"><b>Alex Rivera ✔</b></div>
+                        <p style="color:#777; font-size:11px;">alex.rivera@Fsmail.com</p>
+                        <div style="background:#f5f5f5; padding:8px; border-radius:8px; margin:8px 0; font-size:12px;">
+                            <span style="color:#666; font-size:10px; display:block;">Receta Favorita</span>
+                            🍴 Salmón al Limón
+                        </div>
+                        <p style="font-size:11px; color:#555;">📅 Miembro desde: Ene 2023</p>
+                        <button class="btn-primary" style="padding:8px; font-size:12px; margin-top:8px;">Ver Perfil</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div id="screen-user-progress" class="screen">
+            <div>
+                <div class="user-top-nav">
+                    <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=150&auto=format&fit=crop" class="user-avatar-mini" alt="Alex" onclick="cambiarPantalla('screen-user-profile')">
+                    <span class="logo-txt">FoodSpot</span>
+                    <span class="icon-bell">🔔</span>
+                </div>
+
+                <div class="user-greeting-section">
+                    <h2>Buenos días, Alex</h2>
+                    <p>Tu puntuación de vitalidad ha subido un 12% esta semana. ¡Sigue así!</p>
+                </div>
+
+                <div class="habit-progress-card">
+                    <span class="badge-card-title">Objetivo Diario</span>
+                    <div class="big-percentage">84%</div>
+                    <p class="habit-subtitle">Puntuación de Hábitos Saludables</p>
+                    
+                    <div class="metrics-row">
+                        <div class="metric-item">
+                            <span class="metric-label">Hidratación <b>1.8 / 2.5L</b></span>
+                            <div class="progress-bar-bg"><div class="progress-bar-fill" style="width: 72%;"></div></div>
+                        </div>
+                        <div class="metric-item">
+                            <span class="metric-label">Alimentación <b>8.4Kcal</b></span>
+                            <div class="progress-bar-bg"><div class="progress-bar-fill" style="width: 84%; background: #a3e6a7;"></div></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="simple-tracking-card" style="background: #eef5ee;">
+                    <div class="circle-icon-white">⭐</div>
+                    <div class="track-title">Seguimiento de hábitos</div>
+                    <div class="track-desc">Cumplimiento diario</div>
+                    <div class="track-value" style="color: #2e7d32;">Excelente</div>
+                </div>
+
+                <div class="menu-recommendation-card">
+                    <div>
+                        <span class="menu-tag">Almuerzo Recomendado</span>
+                        <h3 class="menu-title">Bowl de Vitalidad Mediterráneo</h3>
+                        <div class="menu-meta-info">
+                            <span>🕒 15 mins</span>
+                            <span>🔥 450 kcal</span>
+                            <span>⚡ Rico en Proteínas</span>
+                        </div>
+                        <button class="btn-view-recipe" onclick="cambiarPantalla('screen-recipe-detail')">Ver Receta Completa</button>
+                    </div>
+                </div>
+
+                <div class="section-title-row">
+                    <h4>Suplementos Diarios</h4>
+                    <span>GESTIONAR</span>
+                </div>
+
+                <div class="supplement-item">
+                    <div class="supplement-left">
+                        <div class="supplement-icon-box">💊</div>
+                        <div>
+                            <div class="supplement-name">Vitamina D3 + K2</div>
+                            <div class="supplement-schedule">Con el Desayuno • 5000 IU</div>
+                        </div>
+                    </div>
+                    <div class="check-circle-btn checked" onclick="toggleCheck(this)">✓</div>
+                </div>
+
+                <div class="supplement-item">
+                    <div class="supplement-left">
+                        <div class="supplement-icon-box" style="background:#e3f2fd;">💧</div>
+                        <div>
+                            <div class="supplement-name">Omega-3 Aceite de Pescado</div>
+                            <div class="supplement-schedule">Con el Almuerzo • 1000mg</div>
+                        </div>
+                    </div>
+                    <div class="check-circle-btn checked" onclick="toggleCheck(this)">✓</div>
+                </div>
+
+                <div class="supplement-item">
+                    <div class="supplement-left">
+                        <div class="supplement-icon-box" style="background:#f3e5f5;">🍇</div>
+                        <div>
+                            <div class="supplement-name">Glicinato de Magnesio</div>
+                            <div class="supplement-schedule">Antes de Dormir • 400mg</div>
+                        </div>
+                    </div>
+                    <div class="check-circle-btn" style="color:#aaa;" onclick="toggleCheck(this)">🕒</div>
+                </div>
+
+                <button class="btn-primary" style="margin: 15px 0; background-color:#2e7d32;" onclick="cambiarPantalla('screen-user-survey')">Llenar encuesta ➔</button>
+            </div>
+
+            <div class="user-footer-nav">
+                <button class="nav-tab-button active" onclick="cambiarPantalla('screen-user-progress')"><span>🏠</span>Inicio</button>
+                <button class="nav-tab-button" onclick="cambiarPantalla('screen-explore-menus')"><span>🔍</span>Explorar</button>
+                <button class="nav-tab-button" onclick="alert('Tus favoritos están vacíos')"><span>❤️</span>Favoritos</button>
+                <button class="nav-tab-button" onclick="cambiarPantalla('screen-user-profile')"><span>📊</span>Informes</button>
+            </div>
+        </div>
+
+        <div id="screen-user-profile" class="screen">
+
+<!-- INFORMES + PROGRESO COMPLETO -->
+
+<div style="margin-top:20px;">
+
+    <!-- PERFIL DE PROGRESO -->
+
+    <div class="habit-progress-card" style="background:#ffffff; border:1px solid #e8f5e9;">
+
+        <h1 style="
+            font-size:26px;
+            font-weight:800;
+            color:#1b1b1b;
+            margin-bottom:25px;
+        ">
+            Mi Progreso
+        </h1>
+
+        <div style="
+            text-align:center;
+            padding:25px;
+            background:#f1f8e9;
+            border-radius:22px;
+            border:2px solid #66bb6a;
+            margin-bottom:24px;
+        ">
+
+            <div style="
+                color:#2e7d32;
+                font-weight:800;
+                font-size:12px;
+                margin-bottom:10px;
+                letter-spacing:1px;
+            ">
+                NIVEL
+            </div>
+
+            <div style="
+                font-size:32px;
+                font-weight:900;
+                color:#1b5e20;
+                margin-bottom:16px;
+            ">
+                Intermedio
+            </div>
+
+            <p style="
+                color:#555;
+                font-size:14px;
+                line-height:1.5;
+                margin-bottom:18px;
+            ">
+                ¡Casi ahí, Alex! Has completado el 75% del camino hacia el nivel Avanzado.
+            </p>
+
+            <div style="
+                display:flex;
+                justify-content:center;
+                gap:12px;
+                flex-wrap:wrap;
+            ">
+
+                <span style="
+                    background:#ffffff;
+                    padding:8px 14px;
+                    border-radius:999px;
+                    font-size:12px;
+                    font-weight:bold;
+                    box-shadow:0 2px 6px rgba(0,0,0,0.05);
+                ">
+                    ⭐ 12 METAS
+                </span>
+
+                <span style="
+                    background:#ffffff;
+                    padding:8px 14px;
+                    border-radius:999px;
+                    font-size:12px;
+                    font-weight:bold;
+                    color:#2e7d32;
+                    box-shadow:0 2px 6px rgba(0,0,0,0.05);
+                ">
+                    📈 +3 ESTE MES
+                </span>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</div>
+
+            <div>
+<!-- NUEVA SECCIÓN DE INFORMES -->
+<div style="margin-top:20px;">
+
+    <div class="habit-progress-card" style="background:#f9fff9;">
+        <span class="badge-card-title">Resumen Semanal</span>
+
+        <h3 style="font-size:22px; margin-top:10px; color:#1b5e20;">
+            Tu progreso nutricional
+        </h3>
+
+        <p style="font-size:13px; color:#666; margin-top:6px; line-height:1.4;">
+            Has mantenido hábitos saludables durante los últimos 7 días.
+        </p>
+
+        <div style="display:grid; grid-template-columns:1fr 1fr; gap:12px; margin-top:20px;">
+
+            <div class="data-card">
+                <label>CALORÍAS PROMEDIO</label>
+                <p style="font-size:18px; color:#1b5e20;">1840 kcal</p>
+            </div>
+
+            <div class="data-card">
+                <label>AGUA CONSUMIDA</label>
+                <p style="font-size:18px; color:#1b5e20;">2.1 L</p>
+            </div>
+
+            <div class="data-card">
+                <label>RECETAS COMPLETADAS</label>
+                <p style="font-size:18px; color:#1b5e20;">12</p>
+            </div>
+
+            <div class="data-card">
+                <label>DÍAS ACTIVOS</label>
+                <p style="font-size:18px; color:#1b5e20;">6 / 7</p>
+            </div>
+
+        </div>
+    </div>
+
+    <div class="simple-tracking-card" style="margin-top:18px;">
+        <div class="circle-icon-white">📊</div>
+        <div class="track-title">Consumo Calórico</div>
+        <div class="track-desc">Últimos 5 días</div>
+
+        <div style="display:flex; align-items:flex-end; justify-content:center; gap:10px; height:140px; margin-top:20px;">
+            <div style="width:28px; height:70px; background:#a5d6a7; border-radius:8px;"></div>
+            <div style="width:28px; height:100px; background:#81c784; border-radius:8px;"></div>
+            <div style="width:28px; height:85px; background:#66bb6a; border-radius:8px;"></div>
+            <div style="width:28px; height:120px; background:#43a047; border-radius:8px;"></div>
+            <div style="width:28px; height:95px; background:#2e7d32; border-radius:8px;"></div>
+        </div>
+
+        <div style="display:flex; justify-content:center; gap:18px; margin-top:10px; font-size:11px; color:#666;">
+            <span>L</span>
+            <span>M</span>
+            <span>M</span>
+            <span>J</span>
+            <span>V</span>
+        </div>
+    </div>
+
+    <div class="habit-progress-card" style="margin-top:18px; background:#ffffff;">
+        <span class="badge-card-title">Objetivos del Mes</span>
+
+        <div style="margin-top:18px;">
+            <div class="metric-label">
+                Alimentación saludable <b>82%</b>
+            </div>
+
+            <div class="progress-bar-bg">
+                <div class="progress-bar-fill" style="width:82%;"></div>
+            </div>
+        </div>
+
+        <div style="margin-top:18px;">
+            <div class="metric-label">
+                Hidratación diaria <b>74%</b>
+            </div>
+
+            <div class="progress-bar-bg">
+                <div class="progress-bar-fill" style="width:74%; background:#66bb6a;"></div>
+            </div>
+        </div>
+
+        <div style="margin-top:18px;">
+            <div class="metric-label">
+                Seguimiento de hábitos <b>91%</b>
+            </div>
+
+            <div class="progress-bar-bg">
+                <div class="progress-bar-fill" style="width:91%; background:#2e7d32;"></div>
+            </div>
+        </div>
+
+    </div>
+
+</div>
+
+                <div class="user-top-nav">
+                    <button class="btn-back" onclick="cambiarPantalla('screen-user-progress')">← Back</button>
+                    <span class="logo-txt" style="color: #0f6222;">FoodSpot</span>
+                    <span class="icon-bell">🔔</span>
+                </div>
+
+                <div class="user-greeting-section" style="margin-bottom: 15px;">
+                    <h2 style="font-size: 28px;">Perfil de Alex</h2>
+                    <p style="color: #666; font-weight: bold;">ID: 1028863753</p>
+                    <p style="margin-top: 10px; color: #444;">Tu puntaje de vitalidad aumentó un 12% esta semana. ¡Mantente así!</p>
+                </div>
+
+                <div class="habit-progress-card" style="background: #ffffff; border-color: #eee;">
+                    <span class="badge-card-title" style="background: #e8f5e9; color: #2e7d32;">Tareas Diarias</span>
+                    <div class="big-percentage" style="font-size: 60px;">84%</div>
+                    <p class="habit-subtitle" style="color: #555; font-size: 13px;">Puntajes de hábitos diarios</p>
+                    
+                    <div class="metrics-row">
+                        <div class="metric-item">
+                            <span class="metric-label">Hidratación <b>1.8 / 2.5L</b></span>
+                            <div class="progress-bar-bg"><div class="progress-bar-fill" style="width: 72%; background: #0f6222;"></div></div>
+                        </div>
+                        <div class="metric-item">
+                            <span class="metric-label">Movimiento <b>8.4k / 10k</b></span>
+                            <div class="progress-bar-bg"><div class="progress-bar-fill" style="width: 84%; background: #8bc34a;"></div></div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="simple-tracking-card" style="background: #e9ecdf; padding: 22px;">
+                    <div class="circle-icon-white">🌙</div>
+                    <div class="track-title" style="font-size: 16px;">Calidad de sueño</div>
+                    <div class="track-value" style="font-size: 15px; font-weight: normal; color: #333; margin-top: 4px;">7h 42m • Sueño profundo</div>
+                </div>
+
+                <button class="btn-primary" style="background-color: #0f6222; margin-top: 15px;" onclick="cambiarPantalla('screen-account')">
+                    Nivel de Usuario ➔
+                </button>
+            </div>
+
+            <div class="user-footer-nav">
+                <button class="nav-tab-button" onclick="cambiarPantalla('screen-user-progress')"><span>🏠</span>Inicio</button>
+                <button class="nav-tab-button" onclick="cambiarPantalla('screen-explore-menus')"><span>🔍</span>Explorar</button>
+                <button class="nav-tab-button" onclick="alert('Tus favoritos están vacíos')"><span>❤️</span>Favoritos</button>
+                <button class="nav-tab-button active" onclick="cambiarPantalla('screen-user-profile')"><span>📊</span>Informes</button>
+            </div>
+        </div>
+
+        <div id="screen-recipe-detail" class="screen" style="padding: 24px 24px 0 24px;">
+            <div style="display: flex; flex-direction: column; min-height: 100%;">
+                <div class="recipe-detail-header">
+                    <div class="recipe-detail-overlay">
+                        <button class="btn-back" onclick="cambiarPantalla('screen-user-progress')">← Volver</button>
+                        <h3 class="recipe-detail-title">Bowl de Vitalidad Mediterráneo</h3>
+                    </div>
+                </div>
+
+                <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 20px; text-align: center;">
+                    <div style="background: #f1f8e9; padding: 8px; border-radius: 8px;">
+                        <span style="font-size: 14px; font-weight: bold; color: #1b5e20;">450</span>
+                        <p style="font-size: 9px; color: #666;">Kcal</p>
+                    </div>
+                    <div style="background: #fff3e0; padding: 8px; border-radius: 8px;">
+                        <span style="font-size: 14px; font-weight: bold; color: #e65100;">18g</span>
+                        <p style="font-size: 9px; color: #666;">Proteínas</p>
+                    </div>
+                    <div style="background: #e3f2fd; padding: 8px; border-radius: 8px;">
+                        <span style="font-size: 14px; font-weight: bold; color: #0d47a1;">42g</span>
+                        <p style="font-size: 9px; color: #666;">Carbohidratos</p>
+                    </div>
+                    <div style="background: #efebe9; padding: 8px; border-radius: 8px;">
+                        <span style="font-size: 14px; font-weight: bold; color: #4e342e;">15g</span>
+                        <p style="font-size: 9px; color: #666;">Grasas</p>
+                    </div>
+                </div>
+
+                <div class="recipe-section-block">
+                    <h4>Ingredientes Requeridos</h4>
+                    <ul class="ingredients-list">
+                        <li>Quinoa cocida <span>1 taza</span></li>
+                        <li>Garbanzos tostados <span>1/2 taza</span></li>
+                        <li>Espinaca fresca <span>1 puñado</span></li>
+                        <li>Aguacate en cubos <span>1/2 unidad</span></li>
+                    </ul>
+                </div>
+
+                <div class="recipe-section-block">
+                    <h4>Preparación Paso a Paso</h4>
+                    
+                    <div class="step-block">
+                        <div class="step-header">
+                            <span class="step-number">PASO 1</span>
+                            <span class="step-time">⏱️ 5 min</span>
+                        </div>
+                        <p class="step-text"><b>Base Nutritiva:</b> Coloca una porción generosa de quinoa cocida fría o tibia en el fondo del bowl como base estructural de carbohidratos complejos.</p>
+                        <div class="step-tip">💡 Consejo: Puedes cocinar la quinoa con un chorrito de limón para realzar el fondo.</div>
+                    </div>
+
+                    <div class="step-block">
+                        <div class="step-header">
+                            <span class="step-number">PASO 2</span>
+                            <span class="step-time">⏱️ 4 min</span>
+                        </div>
+                        <p class="step-text"><b>Distribución de Vegetales:</b> Coloca de forma limpia y ordenada los puñados de espinaca fresca bien lavada, los tomates cherry cortados por la mitad y el aguacate en cubos medianos.</p>
+                    </div>
+
+                    <div class="step-block">
+                        <div class="step-header">
+                            <span class="step-number">PASO 3</span>
+                            <span class="step-time">⏱️ 3 min</span>
+                        </div>
+                        <p class="step-text"><b>Proteína y Toque Final:</b> Agrega los garbanzos tostados y crujientes en una esquina del plato. Baña la superficie de manera uniforme con el aderezo ligero de aceite de oliva y semillas.</p>
+                        <div class="step-tip">✨ ¡Listo para disfrutar y cargar energías!</div>
+                    </div>
+                </div>
+
+                <button class="btn-primary" style="background-color: #1b5e20; margin-bottom: 20px;" onclick="alert('¡Menú registrado en tu plan del día!'); cambiarPantalla('screen-user-progress')">
+                    ✓ Registrar Consumo de Almuerzo
+                </button>
+            </div>
+
+            <div class="user-footer-nav" style="margin-top: auto;">
+                <button class="nav-tab-button" onclick="cambiarPantalla('screen-user-progress')"><span>🏠</span>Inicio</button>
+                <button class="nav-tab-button" onclick="cambiarPantalla('screen-explore-menus')"><span>🔍</span>Explorar</button>
+                <button class="nav-tab-button" onclick="alert('Tus favoritos están vacíos')"><span>❤️</span>Favoritos</button>
+                <button class="nav-tab-button" onclick="cambiarPantalla('screen-user-profile')"><span>📊</span>Informes</button>
+            </div>
+        </div>
+
+
+        <div id="screen-user-survey" class="screen">
+            <div>
+                <button class="btn-back" onclick="cambiarPantalla('screen-user-progress')">txt_back</button>
+                <div style="text-align: left; margin: 20px 0;">
+                    <span style="font-size: 11px; background: #e8f5e9; color: #2e7d32; padding: 4px 10px; border-radius: 20px; font-weight: bold;">ENCUESTA DE BIENESTAR</span>
+                    <h2 style="font-size: 24px; font-weight: bold; margin-top: 6px;">Registro Diario</h2>
+                    <p style="color: #666; font-size: 13px;">Monitorea tus hábitos para optimizar tus planes alimenticios.</p>
+                </div>
+
+                <div class="survey-question">
+                    <label>1. ¿Cuántos vasos de agua has tomado hoy?</label>
+                    <div class="survey-options-row">
+                        <div class="survey-option-circle" onclick="selectSurveyOption(this)">1-2</div>
+                        <div class="survey-option-circle" onclick="selectSurveyOption(this)">3-4</div>
+                        <div class="survey-option-circle selected" onclick="selectSurveyOption(this)">5-6</div>
+                        <div class="survey-option-circle" onclick="selectSurveyOption(this)">7+</div>
+                    </div>
+                </div>
+
+                <div class="survey-question">
+                    <label>2. ¿Cómo calificarías tu nivel de energía actual?</label>
+                    <div class="survey-options-row">
+                        <div class="survey-emoji-btn" onclick="selectSurveyEmoji(this)">😔<p>Bajo</p></div>
+                        <div class="survey-emoji-btn selected" onclick="selectSurveyEmoji(this)">😐<p>Normal</p></div>
+                        <div class="survey-emoji-btn" onclick="selectSurveyEmoji(this)">⚡<p>Enérgico</p></div>
+                    </div>
+                </div>
+
+                <div class="survey-question">
+                    <label>3. Horas de sueño reparador anoche</label>
+                    <div class="survey-options-row">
+                        <div class="survey-option-circle" onclick="selectSurveyOption(this)">-6h</div>
+                        <div class="survey-option-circle" onclick="selectSurveyOption(this)">6-7h</div>
+                        <div class="survey-option-circle selected" onclick="selectSurveyOption(this)">7-8h</div>
+                        <div class="survey-option-circle" onclick="selectSurveyOption(this)">8h+</div>
+                    </div>
+                </div>
+
+                <button class="btn-primary" style="background-color: #2e7d32; margin-top: 15px;" onclick="alert('¡Encuesta guardada con éxito! Tus estadísticas han sido actualizadas.'); cambiarPantalla('screen-user-progress')">
+                    Enviar Reporte Diario
+                </button>
+            </div>
+            <div style="text-align: center; font-size: 11px; color: #888; margin-top: 20px;">Datos procesados de forma segura</div>
+        </div>
+
+
+        <div id="screen-explore-menus" class="screen">
+            <div>
+                <div class="user-top-nav">
+                    <span class="logo-txt">🔍 Explorar Menús</span>
+                    <img src="https://images.unsplash.com/photo-1500648767791-00dcc994a43e?q=80&w=150&auto=format&fit=crop" class="user-avatar-mini" alt="Profile" onclick="cambiarPantalla('screen-user-profile')">
+                </div>
+
+                <div class="search-container" style="margin-top: 5px; margin-bottom: 15px;">
+                    <input type="text" placeholder="Buscar recetas o ingredientes...">
+                    <button class="btn-search">BUSCAR</button>
+                </div>
+
+                <div class="explore-filter-scroll">
+                    <span class="tab-item active" id="filter-explore-all" onclick="filtrarExplorar('all')">Todos</span>
+                    <span class="tab-item inactive" id="filter-explore-desayunos" onclick="filtrarExplorar('desayunos')">Desayunos</span>
+                    <span class="tab-item inactive" id="filter-explore-almuerzos" onclick="filtrarExplorar('almuerzos')">Almuerzos</span>
+                    <span class="tab-item inactive" id="filter-explore-snacks" onclick="filtrarExplorar('snacks')">Snacks</span>
+                </div>
+
+                <p style="font-size: 13px; font-weight: bold; text-align: left; margin: 10px 0 14px;">Menús Disponibles</p>
+
+                <div class="explore-card-item explore-menu-card almuerzos" onclick="cambiarPantalla('screen-recipe-detail')" style="cursor: pointer;">
+                    <img src="https://images.unsplash.com/photo-1546069901-ba9599a7e63c?q=80&w=150&auto=format&fit=crop" class="explore-card-img" alt="Bowl">
+                    <div class="explore-card-info">
+                        <h5>Bowl Mediterráneo</h5>
+                        <p>Quinoa, garbanzos crocantes y aguacate fresco.</p>
+                        <div class="explore-card-meta">
+                            <span>🔥 450 kcal</span>
+                            <span>🕒 15 min</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="explore-card-item explore-menu-card desayunos" onclick="alert('Receta disponible próximamente en tu plan.')" style="cursor: pointer;">
+                    <img src="https://images.unsplash.com/photo-1525351484163-7529414344d8?q=80&w=150&auto=format&fit=crop" class="explore-card-img" alt="Desayuno">
+                    <div class="explore-card-info">
+                        <h5>Toast de Aguacate y Huevo</h5>
+                        <p>Pan integral tostado con huevo pochado y rúcula.</p>
+                        <div class="explore-card-meta">
+                            <span>🔥 380 kcal</span>
+                            <span>🕒 8 min</span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="explore-card-item explore-menu-card snacks" onclick="alert('Receta disponible próximamente en tu plan.')" style="cursor: pointer;">
+                    <img src="https://images.unsplash.com/photo-1511690656952-34342bb7c2f2?q=80&w=150&auto=format&fit=crop" class="explore-card-img" alt="Snack">
+                    <div class="explore-card-info">
+                        <h5>Parfait de Yogur y Berries</h5>
+                        <p>Yogur griego deslactosado, granola artesanal y fresas.</p>
+                        <div class="explore-card-meta">
+                            <span>🔥 210 kcal</span>
+                            <span>🕒 5 min</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="user-footer-nav">
+                <button class="nav-tab-button" onclick="cambiarPantalla('screen-user-progress')"><span>🏠</span>Inicio</button>
+                <button class="nav-tab-button active" onclick="cambiarPantalla('screen-explore-menus')"><span>🔍</span>Explorar</button>
+                <button class="nav-tab-button" onclick="alert('Tus favoritos están vacíos')"><span>❤️</span>Favoritos</button>
+                <button class="nav-tab-button" onclick="cambiarPantalla('screen-user-profile')"><span>📊</span>Informes</button>
+            </div>
+        </div>
+
+    </div>
+
+    <script>
+        function cambiarPantalla(idPantalla) {
+            var pantallas = document.getElementsByClassName('screen');
+            for (var i = 0; i < pantallas.length; i++) {
+                pantallas[i].style.display = 'none';
+            }
+            document.getElementById(idPantalla).style.display = 'flex';
+        }
+
+        function togglePassword(inputId) {
+            var x = document.getElementById(inputId);
+            if (x.type === "password") {
+                x.type = "text";
+            } else {
+                x.type = "password";
+            }
+        }
+
+        function loginUsuarioRegular() {
+            var email = document.getElementById('user-email').value;
+            var pass = document.getElementById('user-pass').value;
+
+            if(email.trim() === "" || pass.trim() === "") {
+                alert("Por favor rellene todos los campos de acceso.");
+            } else {
+                cambiarPantalla('screen-user-progress');
+            }
+        }
+
+        function toggleCheck(element) {
+            if (element.classList.contains('checked')) {
+                element.classList.remove('checked');
+                element.style.background = "none";
+                element.style.borderColor = "#ccc";
+                element.innerHTML = "🕒";
+                element.style.color = "#aaa";
+            } else {
+                element.classList.add('checked');
+                element.style.background = "#1b5e20";
+                element.style.borderColor = "#1b5e20";
+                element.innerHTML = "✓";
+                element.style.color = "#fff";
+            }
+        }
+
+        function selectSurveyOption(element) {
+            var siblings = element.parentNode.getElementsByClassName('survey-option-circle');
+            for(var i=0; i<siblings.length; i++) {
+                siblings[i].classList.remove('selected');
+            }
+            element.classList.add('selected');
+        }
+
+        function selectSurveyEmoji(element) {
+            var siblings = element.parentNode.getElementsByClassName('survey-emoji-btn');
+            for(var i=0; i<siblings.length; i++) {
+                siblings[i].classList.remove('selected');
+            }
+            element.classList.add('selected');
+        }
+
+        // NUEVA FUNCIÓN: Filtrar recetas dentro de Explorar Menús
+        function filtrarExplorar(categoria) {
+            // Reiniciar clases de pestañas
+            document.getElementById('filter-explore-all').className = 'tab-item inactive';
+            document.getElementById('filter-explore-desayunos').className = 'tab-item inactive';
+            document.getElementById('filter-explore-almuerzos').className = 'tab-item inactive';
+            document.getElementById('filter-explore-snacks').className = 'tab-item inactive';
+
+            // Activar pestaña seleccionada
+            document.getElementById('filter-explore-' + categoria).className = 'tab-item active';
+
+            var tarjetas = document.getElementsByClassName('explore-menu-card');
+            for (var i = 0; i < tarjetas.length; i++) {
+                if (categoria === 'all' || tarjetas[i].classList.contains(categoria)) {
+                    tarjetas[i].style.display = 'flex';
+                } else {
+                    tarjetas[i].style.display = 'none';
+                }
+            }
+        }
+
+        function filtrarSesiones(tipo) {
+            document.getElementById('tab-all').className = 'tab-item inactive';
+            document.getElementById('tab-active').className = 'tab-item inactive';
+            document.getElementById('tab-inactive').className = 'tab-item inactive';
+
+            var activeCards = document.getElementsByClassName('active-session');
+            var inactiveCards = document.getElementsByClassName('inactive-session');
+            
+            var infoBox = document.getElementById('info-box-inactive');
+            var cleaningBox = document.getElementById('cleaning-box');
+
+            if (tipo === 'all') {
+                document.getElementById('tab-all').className = 'tab-item active';
+                infoBox.style.display = 'none';
+                cleaningBox.style.display = 'none';
+                for (var i = 0; i < activeCards.length; i++) activeCards[i].style.display = 'flex';
+                for (var j = 0; j < inactiveCards.length; j++) inactiveCards[j].style.display = 'flex';
+            } else if (tipo === 'active') {
+                document.getElementById('tab-active').className = 'tab-item active';
+                infoBox.style.display = 'none';
+                cleaningBox.style.display = 'none';
+                for (var i = 0; i < activeCards.length; i++) activeCards[i].style.display = 'flex';
+                for (var j = 0; j < inactiveCards.length; j++) inactiveCards[j].style.display = 'none';
+            } else if (tipo === 'inactive') {
+                document.getElementById('tab-inactive').className = 'tab-item active';
+                infoBox.style.display = 'block';
+                cleaningBox.style.display = 'flex';
+                for (var i = 0; i < activeCards.length; i++) activeCards[i].style.display = 'none';
+                for (var j = 0; j < inactiveCards.length; j++) inactiveCards[j].style.display = 'flex';
+            }
+        }
+    </script>
+</body>
+</html>
